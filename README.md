@@ -1,6 +1,6 @@
 # Scheduling-Induced Network Bottlenecks in Distributed LLM Training on Kubernetes
 
-Graduate Systems (CSE638), IIIT-Delhi · Individual project by Akash Chakraborty
+Graduate Systems (CSE638), IIIT-Delhi · Akash Chakraborty
 
 Data-parallel training synchronizes gradients over the network on every step, but the default Kubernetes scheduler places pods without knowing about that traffic. This project measures how much it matters where a job's pods land, all on one node or spread one per node, as the delay between nodes grows.
 
@@ -16,7 +16,7 @@ LLM-scale training motivates the question; the workload itself is small (see [Li
 
 ## Results
 
-From a re-run in November 2026 (environment under [Running it](#running-it)). Time for 50 training steps, mean ± standard deviation of 5 runs:
+Time for 50 training steps, mean ± standard deviation of 5 runs:
 
 | One-way delay | 2 pods, co-located | 2 pods, spread | Spread ÷ co-located | 4 pods, co-located | 4 pods, spread | Spread ÷ co-located |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -36,8 +36,6 @@ From a re-run in November 2026 (environment under [Running it](#running-it)). Ti
 3. **The added time is in the backward pass**, where DDP all-reduces gradients: 98–101% of it at 5–25 ms, while forward and optimizer time change by at most 0.5 s. Backward also includes gradient computation, and the all-reduce wasn't timed on its own, so this attribution is an inference.
 4. **The bytes stay the same; the CPUs wait.** Rank 0 sends 2.52 GB (2 pods) or 3.79 GB (4 pods) per run at every delay, within 0.2% of the ring all-reduce estimate. VM-wide CPU use falls from 87% to 21% (2 pods) and from 90% to 26% (4 pods) between 0 and 25 ms.
 5. **The cost follows bytes, not ring steps.** 4 pods pay 1.56× as much per millisecond as 2 pods: close to the 1.5× growth in bytes per rank, far from the 3× growth in ring all-reduce steps.
-
-**Earlier run (April 2026).** Same setup with older software (Kubernetes 1.35, Docker 29.2; the PyTorch version wasn't recorded). The cost per millisecond (40 and 61 ms per step), the bytes and the backward-pass share matched November. The co-located runs were slower (16–17 s and 36–37 s), so the same delay cost gave smaller ratios: 3.96× and 3.01× at 25 ms. At 0 ms the two runs disagree (spread was 8–12% faster in April and 3–14% slower in November), so I draw no conclusion there.
 
 ## Limitations
 

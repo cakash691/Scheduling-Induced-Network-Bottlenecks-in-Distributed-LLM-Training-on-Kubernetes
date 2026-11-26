@@ -52,7 +52,7 @@ for delay in ${LATENCIES}; do
         kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/electra-master --timeout=600s
         kubectl logs electra-master | sed -n '/===CSV_START===/,/===CSV_END===/p' | grep -v '===CSV' > "${RESULTS_DIR}/G23_results_affinity_run${i}.csv"
         kubectl delete -f G23_k8s_affinity.yaml
-        TOTAL=$(tail -1 "${RESULTS_DIR}/G23_results_affinity_run${i}.csv" | cut -d',' -f3)
+        TOTAL=$(tail -1 "${RESULTS_DIR}/G23_results_affinity_run${i}.csv" | cut -d',' -f6)
         echo "   ✓ Total: ${TOTAL}s"
         sleep 2
     done
@@ -65,7 +65,7 @@ for delay in ${LATENCIES}; do
         kubectl wait --for=jsonpath='{.status.phase}'=Succeeded pod/electra-master --timeout=600s
         kubectl logs electra-master | sed -n '/===CSV_START===/,/===CSV_END===/p' | grep -v '===CSV' > "${RESULTS_DIR}/G23_results_antiaffinity_run${i}.csv"
         kubectl delete -f G23_k8s_antiaffinity.yaml
-        TOTAL=$(tail -1 "${RESULTS_DIR}/G23_results_antiaffinity_run${i}.csv" | cut -d',' -f3)
+        TOTAL=$(tail -1 "${RESULTS_DIR}/G23_results_antiaffinity_run${i}.csv" | cut -d',' -f6)
         echo "   ✓ Total: ${TOTAL}s"
         sleep 2
     done

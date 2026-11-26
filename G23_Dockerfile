@@ -1,19 +1,19 @@
 # G23_Dockerfile
 
 # Use a lightweight Python image
-
 FROM python:3.10-slim
 
 # Set the working directory
-
 WORKDIR /app
 
-# Install PyTorch (CPU version to keep the image small)
+# Upgrade pip first: the base image's old pip rejects the typing_extensions
+# wheel from the PyTorch index, then fails trying to build it from source
+RUN pip install --no-cache-dir --upgrade pip
 
-RUN pip install --no-cache-dir torch numpy --index-url https://download.pytorch.org/whl/cpu
+# Install PyTorch (CPU build, to keep the image small), pinned so rebuilds match
+RUN pip install --no-cache-dir torch==2.14.1 numpy==2.2.6 --index-url https://download.pytorch.org/whl/cpu
 
-# Copy your script into the container
-
+# Copy the training script into the image
 COPY G23_electra_train.py /app/G23_electra_train.py
 
-# We don't set an ENTRYPOINT here because Kubernetes will inject the PyTorch distributed launch command
+# No ENTRYPOINT: the Kubernetes manifests run "python G23_electra_train.py"
